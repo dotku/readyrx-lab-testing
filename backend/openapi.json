@@ -1,0 +1,228 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ReadyRX Lab Testing API",
+    "description": "Lab orders, result ingestion (FHIR), patient biomarker history, and reference data.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "http://localhost:4000", "description": "Local" }],
+  "tags": [
+    { "name": "Health", "description": "Service health check" },
+    { "name": "Orders", "description": "Lab order management" },
+    { "name": "Results", "description": "Lab result ingestion (FHIR)" },
+    { "name": "Patients", "description": "Patient and biomarker history" },
+    { "name": "Labs", "description": "Lab reference data" },
+    { "name": "Biomarkers", "description": "Biomarker reference data" },
+    { "name": "Lab Tests", "description": "Lab test reference data" },
+    { "name": "Treatment Options", "description": "Treatment option reference data" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health check",
+        "operationId": "getHealth",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "503": { "description": "Unavailable", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    },
+    "/orders": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "List orders",
+        "operationId": "listOrders",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Create order",
+        "operationId": "createOrder",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "201": { "description": "Created" }, "400": { "description": "Bad request" } }
+      }
+    },
+    "/orders/{orderId}": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Get order",
+        "operationId": "getOrder",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "patch": {
+        "tags": ["Orders"],
+        "summary": "Update order",
+        "operationId": "updateOrder",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/orders/{orderId}/send": {
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Send order to lab",
+        "operationId": "sendOrderToLab",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "400": { "description": "Bad request" } }
+      }
+    },
+    "/results/ingest": {
+      "post": {
+        "tags": ["Results"],
+        "summary": "Ingest FHIR observations",
+        "operationId": "ingestFhirObservations",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/patients/{patientId}": {
+      "get": {
+        "tags": ["Patients"],
+        "summary": "Get patient",
+        "operationId": "getPatient",
+        "parameters": [{ "name": "patientId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/patients/{patientId}/biomarker-history": {
+      "get": {
+        "tags": ["Patients"],
+        "summary": "Biomarker history",
+        "operationId": "getBiomarkerHistory",
+        "parameters": [{ "name": "patientId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/labs": {
+      "get": {
+        "tags": ["Labs"],
+        "summary": "List labs",
+        "operationId": "listLabs",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Labs"],
+        "summary": "Create lab",
+        "operationId": "createLab",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "201": { "description": "Created" }, "400": { "description": "Bad request" } }
+      }
+    },
+    "/labs/{id}": {
+      "get": {
+        "tags": ["Labs"],
+        "summary": "Get lab",
+        "operationId": "getLab",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["Labs"],
+        "summary": "Update lab",
+        "operationId": "updateLab",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/biomarkers": {
+      "get": {
+        "tags": ["Biomarkers"],
+        "summary": "List biomarkers",
+        "operationId": "listBiomarkers",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Biomarkers"],
+        "summary": "Create biomarker",
+        "operationId": "createBiomarker",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "201": { "description": "Created" }, "400": { "description": "Bad request" } }
+      }
+    },
+    "/biomarkers/{id}": {
+      "get": {
+        "tags": ["Biomarkers"],
+        "summary": "Get biomarker",
+        "operationId": "getBiomarker",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["Biomarkers"],
+        "summary": "Update biomarker",
+        "operationId": "updateBiomarker",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/lab-tests": {
+      "get": {
+        "tags": ["Lab Tests"],
+        "summary": "List lab tests",
+        "operationId": "listLabTests",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Lab Tests"],
+        "summary": "Create lab test",
+        "operationId": "createLabTest",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "201": { "description": "Created" }, "400": { "description": "Bad request" } }
+      }
+    },
+    "/lab-tests/{id}": {
+      "get": {
+        "tags": ["Lab Tests"],
+        "summary": "Get lab test",
+        "operationId": "getLabTest",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["Lab Tests"],
+        "summary": "Update lab test",
+        "operationId": "updateLabTest",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/treatment-options": {
+      "get": {
+        "tags": ["Treatment Options"],
+        "summary": "List treatment options",
+        "operationId": "listTreatmentOptions",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Treatment Options"],
+        "summary": "Create treatment option",
+        "operationId": "createTreatmentOption",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "201": { "description": "Created" }, "400": { "description": "Bad request" } }
+      }
+    },
+    "/treatment-options/{id}": {
+      "get": {
+        "tags": ["Treatment Options"],
+        "summary": "Get treatment option",
+        "operationId": "getTreatmentOption",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["Treatment Options"],
+        "summary": "Update treatment option",
+        "operationId": "updateTreatmentOption",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      }
+    }
+  }
+}
