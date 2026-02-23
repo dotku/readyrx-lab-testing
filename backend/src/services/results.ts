@@ -22,6 +22,14 @@ export async function getResultById(
   return getStore().getResult(resultId);
 }
 
+export async function listAllResults(limit?: number): Promise<LabResult[]> {
+  return getStore().listResults(limit ?? 200);
+}
+
+export async function deleteResult(resultId: string): Promise<boolean> {
+  return getStore().deleteResult(resultId);
+}
+
 export async function ingestFhirObservations(
   body: FhirObservation | FhirBundle
 ): Promise<{ created: number; results: LabResult[]; errors?: string[] }> {

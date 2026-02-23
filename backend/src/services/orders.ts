@@ -47,6 +47,10 @@ export async function updateOrder(
   return getStore().updateOrder(orderId, patch);
 }
 
+export async function deleteOrder(orderId: string): Promise<boolean> {
+  return getStore().deleteOrder(orderId);
+}
+
 export async function sendOrderToLab(
   orderId: string
 ): Promise<{

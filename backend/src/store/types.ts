@@ -29,28 +29,35 @@ export interface IStore {
   getLab(id: string): Promise<Lab | null>;
   setLab(lab: Lab): Promise<void>;
   listLabs(): Promise<Lab[]>;
+  deleteLab(id: string): Promise<boolean>;
 
   getBiomarker(id: string): Promise<Biomarker | null>;
   getBiomarkers(): Promise<Biomarker[]>;
   setBiomarker(biomarker: Biomarker): Promise<void>;
+  deleteBiomarker(id: string): Promise<boolean>;
 
   getLabTest(id: string): Promise<LabTest | null>;
   setLabTest(test: LabTest): Promise<void>;
   listLabTests(): Promise<LabTest[]>;
+  deleteLabTest(id: string): Promise<boolean>;
 
   getTreatmentOption(id: string): Promise<TreatmentOption | null>;
   setTreatmentOption(t: TreatmentOption): Promise<void>;
   listTreatmentOptions(): Promise<TreatmentOption[]>;
+  deleteTreatmentOption(id: string): Promise<boolean>;
 
   setOrder(order: LabOrder): Promise<void>;
   getOrder(id: string): Promise<LabOrder | null>;
   listOrders(limit?: number): Promise<LabOrder[]>;
   listOrdersByPatient(filters: ListOrdersFilters): Promise<LabOrder[]>;
   updateOrder(id: string, patch: Partial<LabOrder>): Promise<LabOrder | null>;
+  deleteOrder(id: string): Promise<boolean>;
 
   setResult(result: LabResult): Promise<void>;
   getResult(id: string): Promise<LabResult | null>;
+  listResults(limit?: number): Promise<LabResult[]>;
   listResultsByPatient(filters: ListResultsFilters): Promise<LabResult[]>;
+  deleteResult(id: string): Promise<boolean>;
 
   hasPatient(id: string): Promise<boolean>;
   getLabsFirstId(): Promise<string | null>;

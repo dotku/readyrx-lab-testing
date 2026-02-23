@@ -58,6 +58,13 @@
         "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
         "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "delete": {
+        "tags": ["Orders"],
+        "summary": "Delete order",
+        "operationId": "deleteOrder",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "204": { "description": "Deleted" }, "404": { "description": "Not found" } }
       }
     },
     "/orders/{orderId}/send": {
@@ -76,6 +83,24 @@
         "operationId": "ingestFhirObservations",
         "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/results": {
+      "get": {
+        "tags": ["Results"],
+        "summary": "List all lab results",
+        "operationId": "listResults",
+        "parameters": [{ "name": "limit", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/results/{resultId}": {
+      "delete": {
+        "tags": ["Results"],
+        "summary": "Delete lab result",
+        "operationId": "deleteResult",
+        "parameters": [{ "name": "resultId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "204": { "description": "Deleted" }, "404": { "description": "Not found" } }
       }
     },
     "/patients/{patientId}": {

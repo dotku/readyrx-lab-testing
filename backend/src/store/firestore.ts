@@ -111,9 +111,9 @@ export async function seedFirestore(force: boolean): Promise<void> {
   }
 
   const biomarkers: Biomarker[] = [
-    { id: "bio-hemoglobin", name: "Hemoglobin", code: "718-7", unit: "g/dL", createdAt: now },
-    { id: "bio-glucose", name: "Glucose", code: "2345-7", unit: "mg/dL", createdAt: now },
-    { id: "bio-ldl", name: "LDL Cholesterol", code: "2086-4", unit: "mg/dL", createdAt: now },
+    { id: "bio-hemoglobin", name: "Hemoglobin", code: "718-7", unit: "g/dL", referenceRange: { low: 12, high: 16 }, createdAt: now },
+    { id: "bio-glucose", name: "Glucose", code: "2345-7", unit: "mg/dL", referenceRange: { low: 70, high: 100 }, createdAt: now },
+    { id: "bio-ldl", name: "LDL Cholesterol", code: "2086-4", unit: "mg/dL", referenceRange: { low: 0, high: 100 }, createdAt: now },
     { id: "bio-hdl", name: "HDL Cholesterol", code: "2085-6", unit: "mg/dL", createdAt: now },
     { id: "bio-triglycerides", name: "Triglycerides", code: "2571-8", unit: "mg/dL", createdAt: now },
     { id: "bio-vitamin-d", name: "Vitamin D", code: "14635-7", unit: "ng/mL", createdAt: now },
@@ -158,25 +158,33 @@ export async function seedFirestore(force: boolean): Promise<void> {
       .set(stripUndefined(order as unknown as Record<string, unknown>));
   }
 
-  const resultIds = ["result-1", "result-2", "result-3", "result-4"];
-  const valueTemplate: LabResult["values"] = [
-    { biomarkerId: "bio-hemoglobin", value: 14.2, unit: "g/dL" },
-    { biomarkerId: "bio-glucose", value: 95, unit: "mg/dL" },
-    { biomarkerId: "bio-ldl", value: 100, unit: "mg/dL" },
-    { biomarkerId: "bio-hdl", value: 55, unit: "mg/dL" },
-    { biomarkerId: "bio-triglycerides", value: 120, unit: "mg/dL" },
+  // Seed multiple results over time so biomarker trend charts show a line (mock data in Firestore)
+  function dateDaysAgo(days: number): string {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    return d.toISOString();
+  }
+  const resultRows: Array<{ daysAgo: number; values: LabResult["values"] }> = [
+    { daysAgo: 150, values: [{ biomarkerId: "bio-hemoglobin", value: 13.1, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 108, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 118, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 48, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 145, unit: "mg/dL" }] },
+    { daysAgo: 120, values: [{ biomarkerId: "bio-hemoglobin", value: 13.5, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 102, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 112, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 51, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 135, unit: "mg/dL" }] },
+    { daysAgo: 90, values: [{ biomarkerId: "bio-hemoglobin", value: 13.8, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 98, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 105, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 53, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 128, unit: "mg/dL" }] },
+    { daysAgo: 60, values: [{ biomarkerId: "bio-hemoglobin", value: 14.0, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 96, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 102, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 54, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 122, unit: "mg/dL" }] },
+    { daysAgo: 30, values: [{ biomarkerId: "bio-hemoglobin", value: 14.1, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 94, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 100, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 55, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 118, unit: "mg/dL" }] },
+    { daysAgo: 0, values: [{ biomarkerId: "bio-hemoglobin", value: 14.2, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 95, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 100, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 55, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 120, unit: "mg/dL" }] },
   ];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < resultRows.length; i++) {
+    const row = resultRows[i];
+    const reportedAt = dateDaysAgo(row.daysAgo);
     const result: LabResult = {
-      id: resultIds[i],
-      labOrderId: orderIds[i],
+      id: `result-${i + 1}`,
+      labOrderId: orderIds[0],
       patientId: "patient-001",
-      labId: i % 2 === 0 ? "lab-quest" : "lab-labcorp",
+      labId: "lab-quest",
       testId: "test-cmp",
-      values: valueTemplate,
-      reportedAt: now,
-      receivedAt: now,
-      createdAt: now,
+      values: row.values,
+      reportedAt,
+      receivedAt: reportedAt,
+      createdAt: reportedAt,
     };
     await firestore.collection(COLLECTIONS.labResults).doc(result.id).set(result);
   }
@@ -227,6 +235,13 @@ export function getFirestoreStore(): IStore {
       const snap = await firestore.collection(COLLECTIONS.labs).get();
       return snap.docs.map((d) => d.data() as Lab);
     },
+    async deleteLab(id: string) {
+      const ref = firestore.collection(COLLECTIONS.labs).doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) return false;
+      await ref.delete();
+      return true;
+    },
 
     async getBiomarker(id) {
       await seedOnce;
@@ -240,6 +255,13 @@ export function getFirestoreStore(): IStore {
     },
     async setBiomarker(biomarker) {
       await firestore.collection(COLLECTIONS.biomarkers).doc(biomarker.id).set(biomarker);
+    },
+    async deleteBiomarker(id: string) {
+      const ref = firestore.collection(COLLECTIONS.biomarkers).doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) return false;
+      await ref.delete();
+      return true;
     },
 
     async getLabTest(id) {
@@ -255,6 +277,13 @@ export function getFirestoreStore(): IStore {
       const snap = await firestore.collection(COLLECTIONS.labTests).get();
       return snap.docs.map((d) => d.data() as LabTest);
     },
+    async deleteLabTest(id: string) {
+      const ref = firestore.collection(COLLECTIONS.labTests).doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) return false;
+      await ref.delete();
+      return true;
+    },
 
     async getTreatmentOption(id) {
       await seedOnce;
@@ -268,6 +297,13 @@ export function getFirestoreStore(): IStore {
       await seedOnce;
       const snap = await firestore.collection(COLLECTIONS.treatmentOptions).get();
       return snap.docs.map((d) => d.data() as TreatmentOption);
+    },
+    async deleteTreatmentOption(id: string) {
+      const ref = firestore.collection(COLLECTIONS.treatmentOptions).doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) return false;
+      await ref.delete();
+      return true;
     },
 
     async setOrder(order) {
@@ -312,6 +348,13 @@ export function getFirestoreStore(): IStore {
       const snap = await ref.get();
       return docTo<LabOrder>(snap.data()) ?? null;
     },
+    async deleteOrder(id) {
+      const ref = firestore.collection(COLLECTIONS.labOrders).doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) return false;
+      await ref.delete();
+      return true;
+    },
 
     async setResult(result) {
       await firestore.collection(COLLECTIONS.labResults).doc(result.id).set(result);
@@ -321,28 +364,48 @@ export function getFirestoreStore(): IStore {
       const snap = await firestore.collection(COLLECTIONS.labResults).doc(id).get();
       return docTo<LabResult>(snap.data());
     },
+    async listResults(limit = 200) {
+      await seedOnce;
+      const snap = await firestore
+        .collection(COLLECTIONS.labResults)
+        .orderBy("reportedAt", "desc")
+        .limit(limit)
+        .get();
+      return snap.docs.map((d) => d.data() as LabResult);
+    },
     async listResultsByPatient(filters: ListResultsFilters) {
       await seedOnce;
       const limit = filters.limit ?? 50;
-      let q = firestore
+      const q = firestore
         .collection(COLLECTIONS.labResults)
-        .where("patientId", "==", filters.patientId)
-        .orderBy("reportedAt", "desc")
-        .limit(limit);
-      if (filters.from) {
-        q = q.where("reportedAt", ">=", filters.from);
-      }
-      if (filters.to) {
-        q = q.where("reportedAt", "<=", filters.to);
-      }
+        .where("patientId", "==", filters.patientId);
       const snap = await q.get();
       let results = snap.docs.map((d) => d.data() as LabResult);
+      results.sort(
+        (a, b) =>
+          new Date(b.reportedAt || 0).getTime() - new Date(a.reportedAt || 0).getTime()
+      );
+      if (filters.from) {
+        const fromMs = new Date(filters.from).getTime();
+        results = results.filter((r) => new Date(r.reportedAt || 0).getTime() >= fromMs);
+      }
+      if (filters.to) {
+        const toMs = new Date(filters.to).getTime();
+        results = results.filter((r) => new Date(r.reportedAt || 0).getTime() <= toMs);
+      }
       if (filters.biomarkerId) {
         results = results.filter((r) =>
           r.values.some((v) => v.biomarkerId === filters.biomarkerId)
         );
       }
-      return results;
+      return results.slice(0, limit);
+    },
+    async deleteResult(id: string) {
+      const ref = firestore.collection(COLLECTIONS.labResults).doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) return false;
+      await ref.delete();
+      return true;
     },
 
     async hasPatient(id) {

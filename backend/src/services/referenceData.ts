@@ -16,6 +16,9 @@ export const referenceData = {
   async listLabs() {
     return getStore().listLabs();
   },
+  async deleteLab(id: string) {
+    return getStore().deleteLab(id);
+  },
 
   async getBiomarker(id: string) {
     return getStore().getBiomarker(id);
@@ -25,6 +28,9 @@ export const referenceData = {
   },
   async setBiomarker(biomarker: Biomarker) {
     return getStore().setBiomarker(biomarker);
+  },
+  async deleteBiomarker(id: string) {
+    return getStore().deleteBiomarker(id);
   },
 
   async getLabTest(id: string) {
@@ -36,6 +42,9 @@ export const referenceData = {
   async listLabTests() {
     return getStore().listLabTests();
   },
+  async deleteLabTest(id: string) {
+    return getStore().deleteLabTest(id);
+  },
 
   async getTreatmentOption(id: string) {
     return getStore().getTreatmentOption(id);
@@ -45,5 +54,8 @@ export const referenceData = {
   },
   async listTreatmentOptions() {
     return getStore().listTreatmentOptions();
+  },
+  async deleteTreatmentOption(id: string) {
+    return getStore().deleteTreatmentOption(id);
   },
 };

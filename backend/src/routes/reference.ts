@@ -42,6 +42,12 @@ router.put("/labs/:id", async (req: Request, res: Response) => {
   return res.json(lab);
 });
 
+router.delete("/labs/:id", async (req: Request, res: Response) => {
+  const deleted = await referenceData.deleteLab(req.params.id);
+  if (!deleted) return res.status(404).json({ error: "Lab not found" });
+  return res.status(204).send();
+});
+
 // ---- Biomarkers ----
 router.get("/biomarkers", async (_req: Request, res: Response) => {
   try {
@@ -73,6 +79,12 @@ router.put("/biomarkers/:id", async (req: Request, res: Response) => {
   const b: Biomarker = { ...existing, ...req.body, id: req.params.id };
   await referenceData.setBiomarker(b);
   return res.json(b);
+});
+
+router.delete("/biomarkers/:id", async (req: Request, res: Response) => {
+  const deleted = await referenceData.deleteBiomarker(req.params.id);
+  if (!deleted) return res.status(404).json({ error: "Biomarker not found" });
+  return res.status(204).send();
 });
 
 // ---- Lab tests ----
@@ -120,6 +132,12 @@ router.put("/lab-tests/:id", async (req: Request, res: Response) => {
   return res.json(t);
 });
 
+router.delete("/lab-tests/:id", async (req: Request, res: Response) => {
+  const deleted = await referenceData.deleteLabTest(req.params.id);
+  if (!deleted) return res.status(404).json({ error: "Lab test not found" });
+  return res.status(204).send();
+});
+
 // ---- Treatment options ----
 router.get("/treatment-options", async (_req: Request, res: Response) => {
   try {
@@ -153,6 +171,12 @@ router.put("/treatment-options/:id", async (req: Request, res: Response) => {
   const t: TreatmentOption = { ...existing, ...req.body, id: req.params.id };
   await referenceData.setTreatmentOption(t);
   return res.json(t);
+});
+
+router.delete("/treatment-options/:id", async (req: Request, res: Response) => {
+  const deleted = await referenceData.deleteTreatmentOption(req.params.id);
+  if (!deleted) return res.status(404).json({ error: "Treatment option not found" });
+  return res.status(204).send();
 });
 
 export default router;

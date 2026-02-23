@@ -78,4 +78,10 @@ router.post("/:orderId/send", async (req: Request, res: Response) => {
   });
 });
 
+router.delete("/:orderId", async (req: Request, res: Response) => {
+  const deleted = await ordersService.deleteOrder(req.params.orderId);
+  if (!deleted) return res.status(404).json({ error: "Order not found" });
+  return res.status(204).send();
+});
+
 export default router;
