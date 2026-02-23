@@ -6,6 +6,7 @@ import { getTrendFromResults } from "@/data/trendHelpers";
 import { LabOrdersSection } from "@/components/dashboard/LabOrdersSection";
 import { RecentLabResults } from "@/components/dashboard/RecentLabResults";
 import { BiomarkerTrendChart } from "@/components/dashboard/BiomarkerTrendChart";
+import { EmptyTrendChartPlaceholder } from "@/components/dashboard/EmptyTrendChartPlaceholder";
 import { AITreatmentSuggestion } from "@/components/dashboard/AITreatmentSuggestion";
 import { Button } from "@/components/ui/button";
 import {
@@ -85,13 +86,15 @@ export function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen p-6 space-y-6">
-        <div className="h-8 w-48 rounded bg-muted animate-pulse" />
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="h-48 rounded-lg bg-muted animate-pulse" />
-          <div className="h-48 rounded-lg bg-muted animate-pulse" />
+      <div className="min-h-screen p-6 flex justify-center">
+        <div className="w-full max-w-5xl space-y-6">
+          <div className="h-8 w-48 rounded bg-muted animate-pulse" />
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="h-48 rounded-lg bg-muted animate-pulse" />
+            <div className="h-48 rounded-lg bg-muted animate-pulse" />
+          </div>
+          <div className="h-64 rounded-lg bg-muted animate-pulse" />
         </div>
-        <div className="h-64 rounded-lg bg-muted animate-pulse" />
       </div>
     );
   }
@@ -106,9 +109,17 @@ export function DashboardPage() {
     for (const v of values) biomarkerIdsInResults.add(v.biomarkerId);
   }
   const biomarkersToChart = biomarkers.filter((b) => biomarkerIdsInResults.has(b.id));
+  const biomarkersWithCharts =
+    biomarkersToChart.length > 0
+      ? biomarkersToChart
+      : biomarkers.slice(0, 4);
+
+  const displayOrders =
+    useMock && orders.length === 0 ? mockOrders : orders;
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-6 flex justify-center">
+      <div className="w-full max-w-5xl space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">ReadyRX</h1>
@@ -136,7 +147,7 @@ export function DashboardPage() {
 
       <LabOrdersSection
         patientId={DEFAULT_PATIENT_ID}
-        orders={orders}
+        orders={displayOrders}
         labs={labs}
         labTests={labTests}
         onOrdersChange={handleOrdersChange}
@@ -152,7 +163,7 @@ export function DashboardPage() {
       <section>
         <h2 className="text-lg font-semibold mb-3">Biomarker trends</h2>
         <div className="grid gap-4 md:grid-cols-2">
-          {biomarkersToChart.map((bio) => (
+          {biomarkersWithCharts.map((bio) => (
             <BiomarkerTrendChart
               key={bio.id}
               biomarkerId={bio.id}
@@ -160,18 +171,20 @@ export function DashboardPage() {
               biomarkers={biomarkers}
             />
           ))}
-          {biomarkersToChart.length === 0 && (
-            <p className="text-sm text-muted-foreground col-span-2">
-              No biomarker trend data yet.
-            </p>
-          )}
+          {biomarkersWithCharts.length === 0 && <EmptyTrendChartPlaceholder />}
         </div>
+        {biomarkersToChart.length === 0 && biomarkers.length > 0 && (
+          <p className="text-sm text-muted-foreground mt-2">
+            Add lab results to see trends over time.
+          </p>
+        )}
       </section>
 
       <AITreatmentSuggestion
         suggestions={treatmentOptions}
         disclaimer="Suggestions are for informational purposes only. Discuss with your provider."
       />
+      </div>
     </div>
   );
 }

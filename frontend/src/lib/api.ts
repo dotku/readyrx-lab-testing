@@ -1,6 +1,5 @@
 /**
- * API client – stubs only. No network calls until integration step.
- * All functions return mock/empty data so the UI can render.
+ * API client for ReadyRX backend. All list responses are normalized to arrays.
  */
 
 import type {
@@ -22,126 +21,248 @@ function getBaseUrl(): string {
   return url.replace(/\/$/, "");
 }
 
-// Stub: not used until API integration
 export function getApiBaseUrl(): string {
   return getBaseUrl();
 }
 
-// Patient & results – return null / empty until integration
-export async function fetchPatient(_patientId: string): Promise<Patient | null> {
-  return null;
+async function request<T>(
+  path: string,
+  options?: RequestInit
+): Promise<{ ok: boolean; data: T | null; status: number }> {
+  const base = getBaseUrl();
+  try {
+    const res = await fetch(`${base}${path}`, {
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+      },
+      ...options,
+    });
+    let data: T | null = null;
+    const text = await res.text();
+    if (text) {
+      try {
+        data = JSON.parse(text) as T;
+      } catch {
+        // leave data null
+      }
+    }
+    return { ok: res.ok, data, status: res.status };
+  } catch (err) {
+    console.error("API request failed:", err);
+    return { ok: false, data: null, status: 0 };
+  }
+}
+
+function asArray<T>(x: T | T[] | null | undefined): T[] {
+  if (Array.isArray(x)) return x;
+  return [];
+}
+
+// Patient & results
+export async function fetchPatient(
+  patientId: string
+): Promise<Patient | null> {
+  const { ok, data } = await request<Patient>(`/patients/${patientId}`);
+  if (!ok || data == null) return null;
+  return data;
 }
 
 export async function fetchBiomarkerHistory(
-  _patientId: string
+  patientId: string
 ): Promise<LabResult[]> {
-  return [];
+  const { ok, data } = await request<LabResult[]>(
+    `/patients/${patientId}/biomarker-history`
+  );
+  if (!ok) return [];
+  return asArray(data);
 }
 
-export async function fetchOrders(_patientId: string): Promise<LabOrder[]> {
-  return [];
+export async function fetchOrders(patientId: string): Promise<LabOrder[]> {
+  const { ok, data } = await request<LabOrder[]>(
+    `/orders?patientId=${encodeURIComponent(patientId)}`
+  );
+  if (!ok) return [];
+  return asArray(data);
 }
 
-export async function fetchAllOrders(_limit?: number): Promise<LabOrder[]> {
-  return [];
+export async function fetchAllOrders(limit?: number): Promise<LabOrder[]> {
+  const q = limit != null ? `?limit=${limit}` : "";
+  const { ok, data } = await request<LabOrder[]>(`/orders${q}`);
+  if (!ok) return [];
+  return asArray(data);
 }
 
 export async function patchOrder(
-  _orderId: string,
-  _patch: { status?: string; accessionNumber?: string; sentAt?: string }
+  orderId: string,
+  patch: { status?: string; accessionNumber?: string; sentAt?: string }
 ): Promise<LabOrder | null> {
-  return null;
+  const { ok, data } = await request<LabOrder>(`/orders/${orderId}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
-export async function createOrder(_params: {
+export async function createOrder(params: {
   patientId: string;
   labId: string;
   testIds: string[];
   orderingProviderId?: string;
 }): Promise<LabOrder | null> {
-  return null;
+  const { ok, data } = await request<LabOrder>("/orders", {
+    method: "POST",
+    body: JSON.stringify(params),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
-// Reference – return empty arrays until integration
+// Reference lists
 export async function fetchLabs(): Promise<Lab[]> {
-  return [];
+  const { ok, data } = await request<Lab[]>("/labs");
+  if (!ok) return [];
+  return asArray(data);
 }
 
 export async function fetchBiomarkers(): Promise<Biomarker[]> {
-  return [];
+  const { ok, data } = await request<Biomarker[]>("/biomarkers");
+  if (!ok) return [];
+  return asArray(data);
 }
 
 export async function fetchLabTests(): Promise<LabTest[]> {
-  return [];
+  const { ok, data } = await request<LabTest[]>("/lab-tests");
+  if (!ok) return [];
+  return asArray(data);
 }
 
 export async function fetchTreatmentOptions(): Promise<TreatmentOption[]> {
-  return [];
+  const { ok, data } = await request<TreatmentOption[]>("/treatment-options");
+  if (!ok) return [];
+  return asArray(data);
 }
 
-// Admin CRUD – stubs
-export async function getLab(_id: string): Promise<Lab | null> {
-  return null;
+// Labs CRUD
+export async function getLab(id: string): Promise<Lab | null> {
+  const { ok, data } = await request<Lab>(`/labs/${id}`);
+  if (!ok || data == null) return null;
+  return data;
 }
 
-export async function createLab(_lab: Lab): Promise<Lab | null> {
-  return null;
+export async function createLab(lab: Lab): Promise<Lab | null> {
+  const { ok, data } = await request<Lab>("/labs", {
+    method: "POST",
+    body: JSON.stringify(lab),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
 export async function updateLab(
-  _id: string,
-  _patch: Partial<Lab>
+  id: string,
+  patch: Partial<Lab>
 ): Promise<Lab | null> {
-  return null;
+  const { ok, data } = await request<Lab>(`/labs/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(patch),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
-export async function getBiomarker(_id: string): Promise<Biomarker | null> {
-  return null;
+// Biomarkers CRUD
+export async function getBiomarker(id: string): Promise<Biomarker | null> {
+  const { ok, data } = await request<Biomarker>(`/biomarkers/${id}`);
+  if (!ok || data == null) return null;
+  return data;
 }
 
 export async function createBiomarker(
-  _b: Biomarker
+  b: Biomarker
 ): Promise<Biomarker | null> {
-  return null;
+  const { ok, data } = await request<Biomarker>("/biomarkers", {
+    method: "POST",
+    body: JSON.stringify(b),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
 export async function updateBiomarker(
-  _id: string,
-  _patch: Partial<Biomarker>
+  id: string,
+  patch: Partial<Biomarker>
 ): Promise<Biomarker | null> {
-  return null;
+  const { ok, data } = await request<Biomarker>(`/biomarkers/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(patch),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
-export async function getLabTest(_id: string): Promise<LabTest | null> {
-  return null;
+// Lab tests CRUD
+export async function getLabTest(id: string): Promise<LabTest | null> {
+  const { ok, data } = await request<LabTest>(`/lab-tests/${id}`);
+  if (!ok || data == null) return null;
+  return data;
 }
 
-export async function createLabTest(_t: LabTest): Promise<LabTest | null> {
-  return null;
+export async function createLabTest(t: LabTest): Promise<LabTest | null> {
+  const { ok, data } = await request<LabTest>("/lab-tests", {
+    method: "POST",
+    body: JSON.stringify(t),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
 export async function updateLabTest(
-  _id: string,
-  _patch: Partial<LabTest>
+  id: string,
+  patch: Partial<LabTest>
 ): Promise<LabTest | null> {
-  return null;
+  const { ok, data } = await request<LabTest>(`/lab-tests/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(patch),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
+// Treatment options CRUD
 export async function getTreatmentOption(
-  _id: string
+  id: string
 ): Promise<TreatmentOption | null> {
-  return null;
+  const { ok, data } = await request<TreatmentOption>(
+    `/treatment-options/${id}`
+  );
+  if (!ok || data == null) return null;
+  return data;
 }
 
 export async function createTreatmentOption(
-  _t: TreatmentOption
+  t: TreatmentOption
 ): Promise<TreatmentOption | null> {
-  return null;
+  const { ok, data } = await request<TreatmentOption>("/treatment-options", {
+    method: "POST",
+    body: JSON.stringify(t),
+  });
+  if (!ok || data == null) return null;
+  return data;
 }
 
 export async function updateTreatmentOption(
-  _id: string,
-  _patch: Partial<TreatmentOption>
+  id: string,
+  patch: Partial<TreatmentOption>
 ): Promise<TreatmentOption | null> {
-  return null;
+  const { ok, data } = await request<TreatmentOption>(
+    `/treatment-options/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(patch),
+    }
+  );
+  if (!ok || data == null) return null;
+  return data;
 }

@@ -291,14 +291,15 @@ export function getFirestoreStore(): IStore {
     async listOrdersByPatient(filters: ListOrdersFilters) {
       await seedOnce;
       const limit = filters.limit ?? 50;
-      const fetchLimit = filters.status ? 500 : limit;
       const q = firestore
         .collection(COLLECTIONS.labOrders)
-        .where("patientId", "==", filters.patientId)
-        .orderBy("createdAt", "desc")
-        .limit(fetchLimit);
+        .where("patientId", "==", filters.patientId);
       const snap = await q.get();
       let orders = snap.docs.map((d) => d.data() as LabOrder);
+      orders.sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
       if (filters.status) {
         orders = orders.filter((o) => o.status === filters.status);
       }
