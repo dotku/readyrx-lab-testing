@@ -10,7 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Select } from "@/components/ui/select";
-import { fetchAllOrders, patchOrder, fetchLabs, fetchLabTests } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { fetchAllOrders, patchOrder, deleteOrder, fetchLabs, fetchLabTests } from "@/lib/api";
 import { mockOrders, mockLabs, mockLabTests } from "@/data/mockData";
 
 const STATUSES: LabOrder["status"][] = [
@@ -26,6 +27,7 @@ export function AdminOrdersPage() {
   const [labs, setLabs] = useState(mockLabs);
   const [labTests, setLabTests] = useState(mockLabTests);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadList = async () => {
     const [orders, l, t] = await Promise.all([
@@ -58,6 +60,19 @@ export function AdminOrdersPage() {
     }
   };
 
+  const handleDelete = async (orderId: string) => {
+    if (!window.confirm("Delete this order? This cannot be undone.")) return;
+    setDeletingId(orderId);
+    try {
+      const deleted = await deleteOrder(orderId);
+      if (deleted) {
+        setList((prev) => prev.filter((o) => o.id !== orderId));
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const displayList = list.length > 0 ? list : mockOrders;
   const getLabName = (id: string) => labs.find((l) => l.id === id)?.name ?? id;
   const getTestNames = (ids: string[]) =>
@@ -82,6 +97,7 @@ export function AdminOrdersPage() {
                   <TableHead>Tests</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Created</TableHead>
+                  <TableHead className="w-[80px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -113,6 +129,17 @@ export function AdminOrdersPage() {
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">
                       {new Date(order.createdAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(order.id)}
+                        disabled={deletingId === order.id}
+                      >
+                        {deletingId === order.id ? "…" : "Delete"}
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

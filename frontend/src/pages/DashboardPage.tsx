@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import type { Patient, Lab, Biomarker, LabTest, LabOrder, LabResult, TreatmentOption } from "@/types/lab";
 import { fetchPatient, fetchBiomarkerHistory, fetchOrders, fetchLabs, fetchBiomarkers, fetchLabTests, fetchTreatmentOptions } from "@/lib/api";
@@ -32,6 +32,8 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [useMock, setUseMock] = useState(true);
+  const [graphsResultId, setGraphsResultId] = useState<string | null>(null);
+  const graphsSectionRef = useRef<HTMLElement>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -53,7 +55,12 @@ export function DashboardPage() {
         setPatient(mockPatient);
         setUseMock(true);
       }
-      setResults(Array.isArray(r) ? r : r ? [r] : mockResults);
+      // Only use mock results when in full mock mode (no API patient). Otherwise
+      // show API results or empty — never mix real patient with mock results.
+      const resultsFromApi = Array.isArray(r) ? r : r ? [r] : [];
+      setResults(
+        resultsFromApi.length > 0 ? resultsFromApi : p === null ? mockResults : []
+      );
       setOrders(Array.isArray(o) ? o : o ? [o] : mockOrders);
       setLabs(Array.isArray(l) ? l : l ? [l] : mockLabs);
       setBiomarkers(Array.isArray(b) ? b : b ? [b] : mockBiomarkers);
@@ -84,6 +91,13 @@ export function DashboardPage() {
     );
   }, []);
 
+  const handleShowGraphs = useCallback((result: LabResult) => {
+    setGraphsResultId(result.id);
+    setTimeout(() => {
+      graphsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  }, []);
+
   if (loading) {
     return (
       <div className="min-h-screen p-6 flex justify-center">
@@ -99,20 +113,35 @@ export function DashboardPage() {
     );
   }
 
-  const sortedResults = [...results].sort(
-    (a, b) => new Date(b.reportedAt).getTime() - new Date(a.reportedAt).getTime()
+  // Only show results for the current patient; sort by reportedAt descending (most recent first).
+  const resultsForPatient = (results || []).filter(
+    (res) => res.patientId === DEFAULT_PATIENT_ID
   );
+  const sortedResults = [...resultsForPatient].sort((a, b) => {
+    const tA = new Date(a.reportedAt || 0).getTime();
+    const tB = new Date(b.reportedAt || 0).getTime();
+    return tB - tA;
+  });
 
   const biomarkerIdsInResults = new Set<string>();
-  for (const res of results) {
+  for (const res of resultsForPatient) {
     const values = Array.isArray(res.values) ? res.values : [];
     for (const v of values) biomarkerIdsInResults.add(v.biomarkerId);
   }
   const biomarkersToChart = biomarkers.filter((b) => biomarkerIdsInResults.has(b.id));
+
+  const selectedResult = graphsResultId
+    ? resultsForPatient.find((r) => r.id === graphsResultId)
+    : null;
+  const biomarkerIdsForGraphs = selectedResult
+    ? new Set((selectedResult.values || []).map((v) => v.biomarkerId))
+    : null;
   const biomarkersWithCharts =
-    biomarkersToChart.length > 0
-      ? biomarkersToChart
-      : biomarkers.slice(0, 4);
+    biomarkerIdsForGraphs != null
+      ? biomarkers.filter((b) => biomarkerIdsForGraphs.has(b.id))
+      : biomarkersToChart.length > 0
+        ? biomarkersToChart
+        : biomarkers.slice(0, 4);
 
   const displayOrders =
     useMock && orders.length === 0 ? mockOrders : orders;
@@ -158,16 +187,39 @@ export function DashboardPage() {
         labs={labs}
         biomarkers={biomarkers}
         maxResults={5}
+        onShowGraphs={handleShowGraphs}
       />
 
-      <section>
-        <h2 className="text-lg font-semibold mb-3">Biomarker trends</h2>
+      <section ref={graphsSectionRef}>
+        <div className="flex justify-between items-start gap-4 mb-4">
+          <div>
+            <h2 className="text-lg font-semibold mb-1">Biomarker trends</h2>
+            <p className="text-sm text-muted-foreground">
+              {selectedResult
+                ? `Trends for result from ${new Date(selectedResult.reportedAt).toLocaleDateString()}.`
+                : "Trends over time for biomarkers in your recent results."}
+            </p>
+          </div>
+          {selectedResult && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="cursor-pointer shrink-0"
+              onClick={() => setGraphsResultId(null)}
+            >
+              Show all biomarkers
+            </Button>
+          )}
+        </div>
         <div className="grid gap-4 md:grid-cols-2">
           {biomarkersWithCharts.map((bio) => (
             <BiomarkerTrendChart
               key={bio.id}
               biomarkerId={bio.id}
-              data={getTrendFromResults(results, bio.id)}
+              data={getTrendFromResults(
+                selectedResult ? [selectedResult] : resultsForPatient,
+                bio.id
+              )}
               biomarkers={biomarkers}
             />
           ))}

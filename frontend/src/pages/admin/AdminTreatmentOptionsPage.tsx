@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fetchTreatmentOptions, getTreatmentOption, createTreatmentOption, updateTreatmentOption } from "@/lib/api";
+import { fetchTreatmentOptions, getTreatmentOption, createTreatmentOption, updateTreatmentOption, deleteTreatmentOption } from "@/lib/api";
 import { mockTreatmentOptions } from "@/data/mockData";
 
 const emptyForm: Partial<TreatmentOption> = {
@@ -27,6 +27,7 @@ export function AdminTreatmentOptionsPage() {
   const [list, setList] = useState<TreatmentOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [form, setForm] = useState<Partial<TreatmentOption>>(emptyForm);
 
   const loadList = async () => {
@@ -60,6 +61,20 @@ export function AdminTreatmentOptionsPage() {
   const clearForm = () => {
     setForm(emptyForm);
     setEditingId(null);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this treatment option? This cannot be undone.")) return;
+    setDeletingId(id);
+    try {
+      const deleted = await deleteTreatmentOption(id);
+      if (deleted) {
+        setList((prev) => prev.filter((t) => t.id !== id));
+        if (editingId === id) clearForm();
+      }
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,7 +123,7 @@ export function AdminTreatmentOptionsPage() {
                   <TableHead>Name</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead>Description</TableHead>
-                  <TableHead className="w-[80px]"></TableHead>
+                  <TableHead className="w-[120px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -120,7 +135,7 @@ export function AdminTreatmentOptionsPage() {
                     <TableCell className="max-w-[200px] truncate">
                       {t.description}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="flex gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -128,6 +143,15 @@ export function AdminTreatmentOptionsPage() {
                         onClick={() => handleEdit(t.id)}
                       >
                         Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(t.id)}
+                        disabled={deletingId === t.id}
+                      >
+                        {deletingId === t.id ? "…" : "Delete"}
                       </Button>
                     </TableCell>
                   </TableRow>

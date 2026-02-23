@@ -1,6 +1,7 @@
 import type { LabResult, Lab, Biomarker } from "@/types/lab";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 function getLabById(labs: Lab[], id: string): Lab | undefined {
   const list = Array.isArray(labs) ? labs : [];
@@ -17,6 +18,7 @@ interface RecentLabResultsProps {
   labs: Lab[];
   biomarkers: Biomarker[];
   maxResults?: number;
+  onShowGraphs?: (result: LabResult) => void;
 }
 
 export function RecentLabResults({
@@ -24,6 +26,7 @@ export function RecentLabResults({
   labs,
   biomarkers,
   maxResults = 5,
+  onShowGraphs,
 }: RecentLabResultsProps) {
   const labsList = Array.isArray(labs) ? labs : [];
   const biomarkersList = Array.isArray(biomarkers) ? biomarkers : [];
@@ -47,13 +50,25 @@ export function RecentLabResults({
                 key={result.id}
                 className="rounded-md border p-3 space-y-2"
               >
-                <div className="flex justify-between text-sm">
-                  <span className="font-medium">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="font-medium text-sm">
                     {lab?.name ?? result.labId}
                   </span>
-                  <span className="text-muted-foreground">
-                    {new Date(result.reportedAt).toLocaleDateString()}
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-muted-foreground text-sm">
+                      {new Date(result.reportedAt).toLocaleDateString()}
+                    </span>
+                    {onShowGraphs && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="cursor-pointer"
+                        onClick={() => onShowGraphs(result)}
+                      >
+                        Show Graphs
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <ul className="space-y-1 text-sm">
                   {(Array.isArray(result.values) ? result.values : []).map(

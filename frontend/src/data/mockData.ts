@@ -1,5 +1,6 @@
 /**
  * Mock data for UI development. Replace with API data when integrating.
+ * Includes multiple results over time so biomarker trend charts show a visible line.
  */
 import type {
   Patient,
@@ -12,6 +13,12 @@ import type {
 } from "@/types/lab";
 
 const now = new Date().toISOString();
+
+function dateDaysAgo(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString();
+}
 
 export const mockPatient: Patient = {
   id: "patient-001",
@@ -69,25 +76,30 @@ export const mockOrders: LabOrder[] = [
   },
 ];
 
-export const mockResults: LabResult[] = [
-  {
-    id: "result-1",
+// Mock results over time so trend charts show a line (multiple points per biomarker)
+const mockResultRows: Array<{ daysAgo: number; values: LabResult["values"] }> = [
+  { daysAgo: 150, values: [{ biomarkerId: "bio-hemoglobin", value: 13.1, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 108, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 118, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 48, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 145, unit: "mg/dL" }] },
+  { daysAgo: 120, values: [{ biomarkerId: "bio-hemoglobin", value: 13.5, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 102, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 112, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 51, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 135, unit: "mg/dL" }] },
+  { daysAgo: 90, values: [{ biomarkerId: "bio-hemoglobin", value: 13.8, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 98, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 105, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 53, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 128, unit: "mg/dL" }] },
+  { daysAgo: 60, values: [{ biomarkerId: "bio-hemoglobin", value: 14.0, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 96, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 102, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 54, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 122, unit: "mg/dL" }] },
+  { daysAgo: 30, values: [{ biomarkerId: "bio-hemoglobin", value: 14.1, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 94, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 100, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 55, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 118, unit: "mg/dL" }] },
+  { daysAgo: 0, values: [{ biomarkerId: "bio-hemoglobin", value: 14.2, unit: "g/dL" }, { biomarkerId: "bio-glucose", value: 95, unit: "mg/dL" }, { biomarkerId: "bio-ldl", value: 100, unit: "mg/dL" }, { biomarkerId: "bio-hdl", value: 55, unit: "mg/dL" }, { biomarkerId: "bio-triglycerides", value: 120, unit: "mg/dL" }] },
+];
+
+export const mockResults: LabResult[] = mockResultRows.map((row, i) => {
+  const reportedAt = dateDaysAgo(row.daysAgo);
+  return {
+    id: `result-mock-${i + 1}`,
     labOrderId: "order-1",
     patientId: "patient-001",
     labId: "lab-quest",
     testId: "test-cmp",
-    values: [
-      { biomarkerId: "bio-hemoglobin", value: 14.2, unit: "g/dL" },
-      { biomarkerId: "bio-glucose", value: 95, unit: "mg/dL" },
-      { biomarkerId: "bio-ldl", value: 100, unit: "mg/dL" },
-      { biomarkerId: "bio-hdl", value: 55, unit: "mg/dL" },
-      { biomarkerId: "bio-triglycerides", value: 120, unit: "mg/dL" },
-    ],
-    reportedAt: now,
-    receivedAt: now,
-    createdAt: now,
-  },
-];
+    values: row.values,
+    reportedAt,
+    receivedAt: reportedAt,
+    createdAt: reportedAt,
+  };
+});
 
 export const mockTreatmentOptions: TreatmentOption[] = [
   { id: "tx-1", name: "Option A", description: "First option", category: "Category1" },

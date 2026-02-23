@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fetchBiomarkers, getBiomarker, createBiomarker, updateBiomarker } from "@/lib/api";
+import { fetchBiomarkers, getBiomarker, createBiomarker, updateBiomarker, deleteBiomarker } from "@/lib/api";
 import { mockBiomarkers } from "@/data/mockData";
 
 const emptyForm: Partial<Biomarker> = {
@@ -27,6 +27,7 @@ export function AdminBiomarkersPage() {
   const [list, setList] = useState<Biomarker[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [form, setForm] = useState<Partial<Biomarker>>(emptyForm);
 
   const loadList = async () => {
@@ -60,6 +61,20 @@ export function AdminBiomarkersPage() {
   const clearForm = () => {
     setForm(emptyForm);
     setEditingId(null);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this biomarker? This cannot be undone.")) return;
+    setDeletingId(id);
+    try {
+      const deleted = await deleteBiomarker(id);
+      if (deleted) {
+        setList((prev) => prev.filter((b) => b.id !== id));
+        if (editingId === id) clearForm();
+      }
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,7 +126,7 @@ export function AdminBiomarkersPage() {
                   <TableHead>Code</TableHead>
                   <TableHead>Unit</TableHead>
                   <TableHead>Ref range</TableHead>
-                  <TableHead className="w-[80px]"></TableHead>
+                  <TableHead className="w-[120px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -126,7 +141,7 @@ export function AdminBiomarkersPage() {
                         ? `${b.referenceRange.low}–${b.referenceRange.high}`
                         : b.referenceRangeText ?? "—"}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="flex gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -134,6 +149,15 @@ export function AdminBiomarkersPage() {
                         onClick={() => handleEdit(b.id)}
                       >
                         Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(b.id)}
+                        disabled={deletingId === b.id}
+                      >
+                        {deletingId === b.id ? "…" : "Delete"}
                       </Button>
                     </TableCell>
                   </TableRow>

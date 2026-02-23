@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Select } from "@/components/ui/select";
-import { fetchLabs, getLab, createLab, updateLab } from "@/lib/api";
+import { fetchLabs, getLab, createLab, updateLab, deleteLab } from "@/lib/api";
 import { mockLabs } from "@/data/mockData";
 
 const emptyForm: Partial<Lab> = {
@@ -27,6 +27,7 @@ export function AdminLabsPage() {
   const [list, setList] = useState<Lab[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [form, setForm] = useState<Partial<Lab>>(emptyForm);
 
   const loadList = async () => {
@@ -60,6 +61,20 @@ export function AdminLabsPage() {
   const clearForm = () => {
     setForm(emptyForm);
     setEditingId(null);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this lab? This cannot be undone.")) return;
+    setDeletingId(id);
+    try {
+      const deleted = await deleteLab(id);
+      if (deleted) {
+        setList((prev) => prev.filter((l) => l.id !== id));
+        if (editingId === id) clearForm();
+      }
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -109,7 +124,7 @@ export function AdminLabsPage() {
                   <TableHead>Name</TableHead>
                   <TableHead>Code</TableHead>
                   <TableHead>Integration</TableHead>
-                  <TableHead className="w-[80px]"></TableHead>
+                  <TableHead className="w-[120px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -119,7 +134,7 @@ export function AdminLabsPage() {
                     <TableCell>{lab.name}</TableCell>
                     <TableCell>{lab.code}</TableCell>
                     <TableCell>{lab.integrationType}</TableCell>
-                    <TableCell>
+                    <TableCell className="flex gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -127,6 +142,15 @@ export function AdminLabsPage() {
                         onClick={() => handleEdit(lab.id)}
                       >
                         Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(lab.id)}
+                        disabled={deletingId === lab.id}
+                      >
+                        {deletingId === lab.id ? "…" : "Delete"}
                       </Button>
                     </TableCell>
                   </TableRow>

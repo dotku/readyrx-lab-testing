@@ -105,6 +105,27 @@ export async function patchOrder(
   return data;
 }
 
+export async function deleteOrder(orderId: string): Promise<boolean> {
+  const { ok, status } = await request<unknown>(`/orders/${orderId}`, {
+    method: "DELETE",
+  });
+  return ok && status === 204;
+}
+
+export async function fetchAllResults(limit?: number): Promise<LabResult[]> {
+  const q = limit != null ? `?limit=${limit}` : "";
+  const { ok, data } = await request<LabResult[]>(`/results${q}`);
+  if (!ok) return [];
+  return asArray(data);
+}
+
+export async function deleteResult(resultId: string): Promise<boolean> {
+  const { ok, status } = await request<unknown>(`/results/${resultId}`, {
+    method: "DELETE",
+  });
+  return ok && status === 204;
+}
+
 export async function createOrder(params: {
   patientId: string;
   labId: string;
@@ -172,6 +193,11 @@ export async function updateLab(
   return data;
 }
 
+export async function deleteLab(id: string): Promise<boolean> {
+  const { ok, status } = await request<unknown>(`/labs/${id}`, { method: "DELETE" });
+  return ok && status === 204;
+}
+
 // Biomarkers CRUD
 export async function getBiomarker(id: string): Promise<Biomarker | null> {
   const { ok, data } = await request<Biomarker>(`/biomarkers/${id}`);
@@ -202,6 +228,11 @@ export async function updateBiomarker(
   return data;
 }
 
+export async function deleteBiomarker(id: string): Promise<boolean> {
+  const { ok, status } = await request<unknown>(`/biomarkers/${id}`, { method: "DELETE" });
+  return ok && status === 204;
+}
+
 // Lab tests CRUD
 export async function getLabTest(id: string): Promise<LabTest | null> {
   const { ok, data } = await request<LabTest>(`/lab-tests/${id}`);
@@ -228,6 +259,11 @@ export async function updateLabTest(
   });
   if (!ok || data == null) return null;
   return data;
+}
+
+export async function deleteLabTest(id: string): Promise<boolean> {
+  const { ok, status } = await request<unknown>(`/lab-tests/${id}`, { method: "DELETE" });
+  return ok && status === 204;
 }
 
 // Treatment options CRUD
@@ -265,4 +301,9 @@ export async function updateTreatmentOption(
   );
   if (!ok || data == null) return null;
   return data;
+}
+
+export async function deleteTreatmentOption(id: string): Promise<boolean> {
+  const { ok, status } = await request<unknown>(`/treatment-options/${id}`, { method: "DELETE" });
+  return ok && status === 204;
 }

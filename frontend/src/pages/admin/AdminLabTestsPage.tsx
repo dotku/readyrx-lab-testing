@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Select } from "@/components/ui/select";
-import { fetchLabTests, getLabTest, createLabTest, updateLabTest, fetchLabs, fetchBiomarkers } from "@/lib/api";
+import { fetchLabTests, getLabTest, createLabTest, updateLabTest, deleteLabTest, fetchLabs, fetchBiomarkers } from "@/lib/api";
 import { mockLabTests, mockLabs, mockBiomarkers } from "@/data/mockData";
 
 const emptyForm: Partial<LabTest> = {
@@ -30,6 +30,7 @@ export function AdminLabTestsPage() {
   const [biomarkers, setBiomarkers] = useState<Biomarker[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [form, setForm] = useState<Partial<LabTest>>(emptyForm);
 
   const loadList = async () => {
@@ -69,6 +70,20 @@ export function AdminLabTestsPage() {
   const clearForm = () => {
     setForm(emptyForm);
     setEditingId(null);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this lab test? This cannot be undone.")) return;
+    setDeletingId(id);
+    try {
+      const deleted = await deleteLabTest(id);
+      if (deleted) {
+        setList((prev) => prev.filter((t) => t.id !== id));
+        if (editingId === id) clearForm();
+      }
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const toggleBiomarker = (id: string) => {
@@ -130,7 +145,7 @@ export function AdminLabTestsPage() {
                   <TableHead>Name</TableHead>
                   <TableHead>Code</TableHead>
                   <TableHead>Lab</TableHead>
-                  <TableHead className="w-[80px]"></TableHead>
+                  <TableHead className="w-[120px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -142,7 +157,7 @@ export function AdminLabTestsPage() {
                     <TableCell>
                       {labsList.find((l) => l.id === t.labId)?.name ?? t.labId}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="flex gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -150,6 +165,15 @@ export function AdminLabTestsPage() {
                         onClick={() => handleEdit(t.id)}
                       >
                         Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(t.id)}
+                        disabled={deletingId === t.id}
+                      >
+                        {deletingId === t.id ? "…" : "Delete"}
                       </Button>
                     </TableCell>
                   </TableRow>
