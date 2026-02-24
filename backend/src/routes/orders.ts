@@ -43,14 +43,23 @@ router.post("/", async (req: Request, res: Response) => {
               ? createdOrder.biomarkerIds
               : labTest?.biomarkerIds ?? [];
 
+          // Random value within reference range (or plausible range) so trend graphs look varied
+          const randomInRange = (low: number, high: number, spread = 0.15): number => {
+            const span = high - low;
+            const padding = span * spread;
+            return low - padding + Math.random() * (span + 2 * padding);
+          };
           const values: Array<Record<string, unknown>> = [];
           for (const bid of biomarkerIdsToUse) {
             const b = await store.getBiomarker(bid);
             if (!b) continue;
-            const val =
-              b.referenceRange && typeof b.referenceRange.low === "number" && typeof b.referenceRange.high === "number"
-                ? (b.referenceRange.low + b.referenceRange.high) / 2
-                : 1;
+            let val: number;
+            if (b.referenceRange && typeof b.referenceRange.low === "number" && typeof b.referenceRange.high === "number") {
+              val = randomInRange(b.referenceRange.low, b.referenceRange.high);
+            } else {
+              // plausible defaults when no reference (e.g. Vitamin D ng/mL, triglycerides)
+              val = 10 + Math.random() * 90;
+            }
             const valueObj: Record<string, unknown> = {
               biomarkerId: bid,
               value: Math.round(val * 10) / 10,
