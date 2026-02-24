@@ -79,6 +79,18 @@ export async function sendOrderToLab(
   }
   try {
     const outbound = await adapter.formatOrder(order, lab);
+    // Log outbound payload as converted wire format (HL7 or FHIR), not internal JSON
+    const formatType = lab.integrationType;
+    console.log("\n[OUTBOUND] Calling lab — format:", formatType, "orderId:", orderId);
+    if (formatType === "HL7" && outbound && typeof (outbound as { raw?: string }).raw === "string") {
+      const hl7 = outbound as { raw: string; segments?: string[] };
+      console.log("--- HL7 OML^O21 (outbound) ---");
+      console.log(hl7.raw);
+      if (hl7.segments?.length) console.log("Segments:", hl7.segments);
+    } else {
+      console.log("--- FHIR ServiceRequest (outbound) ---");
+      console.log(JSON.stringify(outbound, null, 2));
+    }
     const sendOut = await adapter.sendOrder(outbound, lab);
     if (!sendOut.success) {
       return { success: false, error: sendOut.error ?? "Send failed" };
