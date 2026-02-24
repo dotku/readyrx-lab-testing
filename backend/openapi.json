@@ -216,38 +216,6 @@
         "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
       }
-    },
-    "/treatment-options": {
-      "get": {
-        "tags": ["Treatment Options"],
-        "summary": "List treatment options",
-        "operationId": "listTreatmentOptions",
-        "responses": { "200": { "description": "OK" } }
-      },
-      "post": {
-        "tags": ["Treatment Options"],
-        "summary": "Create treatment option",
-        "operationId": "createTreatmentOption",
-        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
-        "responses": { "201": { "description": "Created" }, "400": { "description": "Bad request" } }
-      }
-    },
-    "/treatment-options/{id}": {
-      "get": {
-        "tags": ["Treatment Options"],
-        "summary": "Get treatment option",
-        "operationId": "getTreatmentOption",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
-      },
-      "put": {
-        "tags": ["Treatment Options"],
-        "summary": "Update treatment option",
-        "operationId": "updateTreatmentOption",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
-        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
-      }
     }
   }
 }

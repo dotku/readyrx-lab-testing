@@ -9,7 +9,6 @@ import type {
   LabTest,
   LabOrder,
   LabResult,
-  TreatmentOption,
 } from "@/types/lab";
 
 function getBaseUrl(): string {
@@ -130,6 +129,7 @@ export async function createOrder(params: {
   patientId: string;
   labId: string;
   testIds: string[];
+  biomarkerIds?: string[]; // optional per-order overrides
   orderingProviderId?: string;
 }): Promise<LabOrder | null> {
   const { ok, data } = await request<LabOrder>("/orders", {
@@ -155,12 +155,6 @@ export async function fetchBiomarkers(): Promise<Biomarker[]> {
 
 export async function fetchLabTests(): Promise<LabTest[]> {
   const { ok, data } = await request<LabTest[]>("/lab-tests");
-  if (!ok) return [];
-  return asArray(data);
-}
-
-export async function fetchTreatmentOptions(): Promise<TreatmentOption[]> {
-  const { ok, data } = await request<TreatmentOption[]>("/treatment-options");
   if (!ok) return [];
   return asArray(data);
 }
@@ -266,44 +260,3 @@ export async function deleteLabTest(id: string): Promise<boolean> {
   return ok && status === 204;
 }
 
-// Treatment options CRUD
-export async function getTreatmentOption(
-  id: string
-): Promise<TreatmentOption | null> {
-  const { ok, data } = await request<TreatmentOption>(
-    `/treatment-options/${id}`
-  );
-  if (!ok || data == null) return null;
-  return data;
-}
-
-export async function createTreatmentOption(
-  t: TreatmentOption
-): Promise<TreatmentOption | null> {
-  const { ok, data } = await request<TreatmentOption>("/treatment-options", {
-    method: "POST",
-    body: JSON.stringify(t),
-  });
-  if (!ok || data == null) return null;
-  return data;
-}
-
-export async function updateTreatmentOption(
-  id: string,
-  patch: Partial<TreatmentOption>
-): Promise<TreatmentOption | null> {
-  const { ok, data } = await request<TreatmentOption>(
-    `/treatment-options/${id}`,
-    {
-      method: "PUT",
-      body: JSON.stringify(patch),
-    }
-  );
-  if (!ok || data == null) return null;
-  return data;
-}
-
-export async function deleteTreatmentOption(id: string): Promise<boolean> {
-  const { ok, status } = await request<unknown>(`/treatment-options/${id}`, { method: "DELETE" });
-  return ok && status === 204;
-}

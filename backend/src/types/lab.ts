@@ -47,6 +47,7 @@ export interface LabOrder {
   patientId: string;
   labId: string;
   testIds: string[];
+  biomarkerIds?: string[]; // optional per-order biomarker overrides
   status: LabOrderStatus;
   accessionNumber?: string;
   orderingProviderId?: string;

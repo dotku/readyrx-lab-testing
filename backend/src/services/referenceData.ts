@@ -1,10 +1,5 @@
 import { getStore } from "../store";
-import type {
-  Lab,
-  Biomarker,
-  LabTest,
-  TreatmentOption,
-} from "../types/lab";
+import type { Lab, Biomarker, LabTest } from "../types/lab";
 
 export const referenceData = {
   async getLab(id: string) {
@@ -44,18 +39,5 @@ export const referenceData = {
   },
   async deleteLabTest(id: string) {
     return getStore().deleteLabTest(id);
-  },
-
-  async getTreatmentOption(id: string) {
-    return getStore().getTreatmentOption(id);
-  },
-  async setTreatmentOption(t: TreatmentOption) {
-    return getStore().setTreatmentOption(t);
-  },
-  async listTreatmentOptions() {
-    return getStore().listTreatmentOptions();
-  },
-  async deleteTreatmentOption(id: string) {
-    return getStore().deleteTreatmentOption(id);
   },
 };

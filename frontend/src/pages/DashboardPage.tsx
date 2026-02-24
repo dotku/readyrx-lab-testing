@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import type { Patient, Lab, Biomarker, LabTest, LabOrder, LabResult, TreatmentOption } from "@/types/lab";
-import { fetchPatient, fetchBiomarkerHistory, fetchOrders, fetchLabs, fetchBiomarkers, fetchLabTests, fetchTreatmentOptions } from "@/lib/api";
+import { fetchPatient, fetchBiomarkerHistory, fetchOrders, fetchLabs, fetchBiomarkers, fetchLabTests } from "@/lib/api";
 import { getTrendFromResults } from "@/data/trendHelpers";
 import { LabOrdersSection } from "@/components/dashboard/LabOrdersSection";
 import { RecentLabResults } from "@/components/dashboard/RecentLabResults";
@@ -39,14 +39,13 @@ export function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [p, r, o, l, b, t, to] = await Promise.all([
+      const [p, r, o, l, b, t] = await Promise.all([
         fetchPatient(DEFAULT_PATIENT_ID),
         fetchBiomarkerHistory(DEFAULT_PATIENT_ID),
         fetchOrders(DEFAULT_PATIENT_ID),
         fetchLabs(),
         fetchBiomarkers(),
         fetchLabTests(),
-        fetchTreatmentOptions(),
       ]);
       if (p !== null) {
         setPatient(p);
@@ -65,7 +64,7 @@ export function DashboardPage() {
       setLabs(Array.isArray(l) ? l : l ? [l] : mockLabs);
       setBiomarkers(Array.isArray(b) ? b : b ? [b] : mockBiomarkers);
       setLabTests(Array.isArray(t) ? t : t ? [t] : mockLabTests);
-      setTreatmentOptions(Array.isArray(to) ? to : to ? [to] : mockTreatmentOptions);
+      setTreatmentOptions(mockTreatmentOptions);
     } catch (err) {
       setError(String(err));
       setPatient(mockPatient);

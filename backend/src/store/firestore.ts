@@ -9,7 +9,6 @@ import type {
   LabTest,
   LabOrder,
   LabResult,
-  TreatmentOption,
 } from "../types/lab";
 
 const COLLECTIONS = {
@@ -19,7 +18,6 @@ const COLLECTIONS = {
   labTests: "labTests",
   labOrders: "labOrders",
   labResults: "labResults",
-  treatmentOptions: "treatmentOptions",
 } as const;
 
 let db: Firestore | null = null;
@@ -188,16 +186,6 @@ export async function seedFirestore(force: boolean): Promise<void> {
     };
     await firestore.collection(COLLECTIONS.labResults).doc(result.id).set(result);
   }
-
-  const treatmentOptions: TreatmentOption[] = [
-    { id: "tx-1", name: "Option A", description: "First option", category: "Category1" },
-    { id: "tx-2", name: "Option B", description: "Second option", category: "Category1" },
-    { id: "tx-3", name: "Option C", description: "Third option", category: "Category2" },
-    { id: "tx-4", name: "Option D", description: "Fourth option", category: "Category2" },
-  ];
-  for (const t of treatmentOptions) {
-    await firestore.collection(COLLECTIONS.treatmentOptions).doc(t.id).set(t);
-  }
 }
 
 function docTo<T>(data: Record<string, unknown> | undefined): T | null {
@@ -279,27 +267,6 @@ export function getFirestoreStore(): IStore {
     },
     async deleteLabTest(id: string) {
       const ref = firestore.collection(COLLECTIONS.labTests).doc(id);
-      const snap = await ref.get();
-      if (!snap.exists) return false;
-      await ref.delete();
-      return true;
-    },
-
-    async getTreatmentOption(id) {
-      await seedOnce;
-      const snap = await firestore.collection(COLLECTIONS.treatmentOptions).doc(id).get();
-      return docTo<TreatmentOption>(snap.data());
-    },
-    async setTreatmentOption(t) {
-      await firestore.collection(COLLECTIONS.treatmentOptions).doc(t.id).set(t);
-    },
-    async listTreatmentOptions() {
-      await seedOnce;
-      const snap = await firestore.collection(COLLECTIONS.treatmentOptions).get();
-      return snap.docs.map((d) => d.data() as TreatmentOption);
-    },
-    async deleteTreatmentOption(id: string) {
-      const ref = firestore.collection(COLLECTIONS.treatmentOptions).doc(id);
       const snap = await ref.get();
       if (!snap.exists) return false;
       await ref.delete();

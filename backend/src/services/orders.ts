@@ -1,13 +1,13 @@
 import { getStore, generateId } from "../store";
 import type { LabOrder } from "../types/lab";
 import type { ListOrdersFilters } from "../store/types";
-import { mapOrderToFHIRServiceRequest } from "../mapping/orderToFhir";
-import { mapOrderToHL7 } from "../mapping/orderToHl7";
+import { getAdapterForLab } from "../adapters";
 
 export async function createOrder(params: {
   patientId: string;
   labId: string;
   testIds: string[];
+  biomarkerIds?: string[]; // optional per-order overrides
   orderingProviderId?: string;
 }): Promise<LabOrder> {
   const store = getStore();
@@ -18,6 +18,8 @@ export async function createOrder(params: {
     labId: params.labId,
     testIds: params.testIds,
     status: "pending",
+    // store biomarker overrides if provided
+    ...(params.biomarkerIds ? { biomarkerIds: params.biomarkerIds } : {}),
     orderingProviderId: params.orderingProviderId,
     createdAt: now,
     updatedAt: now,
@@ -71,14 +73,21 @@ export async function sendOrderToLab(
   if (!lab) {
     return { success: false, error: "Lab not found" };
   }
-  let payload: unknown;
-  if (lab.integrationType === "HL7") {
-    payload = mapOrderToHL7(order);
-  } else {
-    payload = mapOrderToFHIRServiceRequest(order);
+  const adapter = getAdapterForLab(lab);
+  if (!adapter) {
+    return { success: false, error: "No adapter available for lab integration type" };
   }
-  const now = new Date().toISOString();
-  await store.updateOrder(orderId, { status: "sent", sentAt: now });
-  const updated = await store.getOrder(orderId);
-  return { success: true, order: updated ?? undefined, payload };
+  try {
+    const outbound = await adapter.formatOrder(order, lab);
+    const sendOut = await adapter.sendOrder(outbound, lab);
+    if (!sendOut.success) {
+      return { success: false, error: sendOut.error ?? "Send failed" };
+    }
+    const now = new Date().toISOString();
+    await store.updateOrder(orderId, { status: "sent", sentAt: now });
+    const updated = await store.getOrder(orderId);
+    return { success: true, order: updated ?? undefined, payload: sendOut.payload ?? outbound };
+  } catch (e) {
+    return { success: false, error: String(e) };
+  }
 }

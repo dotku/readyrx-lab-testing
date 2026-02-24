@@ -5,7 +5,6 @@ import type {
   LabTest,
   LabOrder,
   LabResult,
-  TreatmentOption,
 } from "../types/lab";
 
 export interface ListOrdersFilters {
@@ -40,11 +39,6 @@ export interface IStore {
   setLabTest(test: LabTest): Promise<void>;
   listLabTests(): Promise<LabTest[]>;
   deleteLabTest(id: string): Promise<boolean>;
-
-  getTreatmentOption(id: string): Promise<TreatmentOption | null>;
-  setTreatmentOption(t: TreatmentOption): Promise<void>;
-  listTreatmentOptions(): Promise<TreatmentOption[]>;
-  deleteTreatmentOption(id: string): Promise<boolean>;
 
   setOrder(order: LabOrder): Promise<void>;
   getOrder(id: string): Promise<LabOrder | null>;

@@ -5,7 +5,6 @@ const nav = [
   { to: "/admin/labs", label: "Labs" },
   { to: "/admin/biomarkers", label: "Biomarkers" },
   { to: "/admin/lab-tests", label: "Lab tests" },
-  { to: "/admin/treatment-options", label: "Treatment options" },
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/results", label: "Results" },
 ];

@@ -101,7 +101,34 @@ export const mockResults: LabResult[] = mockResultRows.map((row, i) => {
   };
 });
 
+/** AI-generated treatment suggestions (mock). Used only on Dashboard; not stored in backend. */
 export const mockTreatmentOptions: TreatmentOption[] = [
-  { id: "tx-1", name: "Option A", description: "First option", category: "Category1" },
-  { id: "tx-2", name: "Option B", description: "Second option", category: "Category1" },
+  {
+    id: "tx-1",
+    name: "Optimize Glycemic Control",
+    category: "Metabolic Management",
+    description:
+      "Consider intensifying lifestyle interventions and reviewing medication adherence. Recommend repeat fasting glucose and HbA1c in 3 months; consider starting metformin if not contraindicated.",
+  },
+  {
+    id: "tx-2",
+    name: "Initiate Statin Therapy",
+    category: "Cardiovascular Risk Reduction",
+    description:
+      "Given elevated LDL levels, evaluate ASCVD risk and discuss initiating moderate-intensity statin therapy. Counsel on diet, exercise, and follow-up lipid panel in 6–12 weeks.",
+  },
+  {
+    id: "tx-3",
+    name: "Lifestyle Optimization & Vitamin D Repletion",
+    category: "Preventive Care",
+    description:
+      "Recommend lifestyle modification for weight management and, if Vitamin D is low, consider supplementation per local guidelines. Recheck level after 8–12 weeks.",
+  },
+  {
+    id: "tx-4",
+    name: "Repeat Testing and Specialist Referral",
+    category: "Follow-up",
+    description:
+      "If results persist or patient is symptomatic, repeat labs to confirm and consider referral to endocrinology for further evaluation and treatment planning.",
+  },
 ];
